@@ -30,3 +30,8 @@ build/
 # Temporary files
 tmp/
 temp/
+
+# Project-specific
+.qodo/
+.agents/
+workflow/
