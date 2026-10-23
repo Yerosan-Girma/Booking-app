@@ -31,7 +31,7 @@ mongoose.connection.on("connected", () => {
 });
 
 // middleware
-app.use(express.json());
+ app.use(express.json());
 app.use("/api/auth", authRoute);
 app.use("/api/hotels", hotelsRoute);
 app.use("/api/rooms", roomsRoute);
@@ -42,3 +42,4 @@ app.listen(8000, () => {
     connect();
     console.log("Server is running on port 8000");
 });
+
