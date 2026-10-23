@@ -20,9 +20,15 @@ mongoose.connection.on("disconnected", () => {
 
 mongoose.connection.on("connected", () => {
     console.log("MongoDB connected");
+
 });
 
-app.listen(3000, () => {
+app.get("/users", (req, res) => {
+    res.send(" get request to the homepage");
+});
+
+
+app.listen(8000, () => {
     connect();
-    console.log("Server is running on port 3000");
+    console.log("Server is running on port 8000");
 });
