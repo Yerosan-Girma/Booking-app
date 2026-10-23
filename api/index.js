@@ -1,7 +1,11 @@
 import express from "express"
 import dotenv from "dotenv";
 import mongoose from "mongoose";
-import authRoute from "./routes/auth.js";   
+
+import authRoute from "./routes/auth.js";  
+import usersRoute from "./routes/users.js";
+import hotelsRoute from "./routes/hotels.js";
+import roomsRoute from "./routes/rooms.js"; 
 
 
 
@@ -29,11 +33,9 @@ mongoose.connection.on("connected", () => {
 // middleware
 app.use(express.json());
 app.use("/api/auth", authRoute);
-
-
-app.get("/users", (req, res) => {
-    res.send(" get request to the homepage");
-});
+app.use("/api/hotels", hotelsRoute);
+app.use("/api/rooms", roomsRoute);
+app.use("/api/users", usersRoute);
 
 
 app.listen(8000, () => {
