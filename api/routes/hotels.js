@@ -42,17 +42,19 @@ router.get("/:id",async(req,res)=>{
         const hotel = await Hotel.findById(req.params.id);
         res.status(200).json(hotel);
     }catch(err){
-        res.status(500).json(err);
+        next(err);
     }
 });
 // get all hotels
-router.get("/",async(req,res)=>{
+router.get("/",async(req,res,next)=>{
+
     try{
         const hotels = await Hotel.find();
         res.status(200).json(hotels);
     }catch(err){
-        res.status(500).json(err);
+        next(err);
     }
 });
+
 
 export default router;
