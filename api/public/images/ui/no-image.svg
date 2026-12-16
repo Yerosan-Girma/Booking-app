@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#f3efe6"/>
+  <rect x="115" y="75" width="170" height="125" rx="12" fill="#e6dfd3" stroke="#cfc5b4" stroke-width="2"/>
+  <circle cx="155" cy="115" r="14" fill="#b45309" opacity="0.75"/>
+  <path d="M130 185 L175 135 L210 165 L240 140 L270 185 Z" fill="#165b44" opacity="0.8"/>
+  <text x="200" y="232" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#57534e">Upload Property Image</text>
+</svg>

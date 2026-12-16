@@ -1,37 +1,55 @@
+import { useCallback, useEffect, useState } from "react";
+import apiClient from "../api/client";
 
-import { useState, useEffect } from 'react';
 const useFetch = (url) => {
-    const [data, setData] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);  
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(Boolean(url));
+  const [error, setError] = useState(null);
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const res = await fetch(url);
-                const json = await res.json();
-                setData(json);
-            } catch (error) {
-                setError(true);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData();
-    }, [url]);
-    return { data, loading, error };
-}
+  useEffect(() => {
+    if (!url) {
+      setLoading(false);
+      return;
+    }
 
-const reFetch = async () => {
-    try {
-        const res = await fetch(url);
-        const json = await res.json();
-        setData(json);
-    } catch (error) {
-        setError(true);
-    } finally {
-        setLoading(false);
+    const controller = new AbortController();
+
+    const fetchData = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiClient.get(url, { signal: controller.signal });
+        setData(res.data?.data ?? res.data);
+      } catch (err) {
+        if (err.name !== "CanceledError" && err.code !== "ERR_CANCELED") {
+          setError(err);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
     };
-    return { data, loading, error, reFetch };
-}
+
+    fetchData();
+    return () => controller.abort();
+  }, [url]);
+
+  const reFetch = useCallback(async () => {
+    if (!url) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await apiClient.get(url);
+      setData(res.data?.data ?? res.data);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [url]);
+
+  return { data, loading, error, reFetch, setData };
+};
+
 export default useFetch;

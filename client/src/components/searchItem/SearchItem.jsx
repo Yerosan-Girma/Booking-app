@@ -1,40 +1,79 @@
+import { Link } from "react-router-dom";
+import {
+  formatETB,
+  getRatingLabel,
+  getUniqueLocalPhoto,
+  pickCardImage,
+} from "../../utils/formatters";
 import "./searchItem.css";
 
-const SearchItem = () => {
+const SearchItem = ({ item, nights = 1, rooms = 1, imageSrc, fallbackSrc }) => {
+  const estimatedTotal = (item.pricePerNight || 0) * nights * rooms;
+  const resolvedSrc = imageSrc || pickCardImage(item);
+  const resolvedFallback = fallbackSrc || getUniqueLocalPhoto(item?.id, 4);
+
   return (
-    <div className="searchItem">
-      <img
-        src="https://cf.bstatic.com/xdata/images/hotel/square600/261707778.webp?k=fa6b6128468ec15e81f7d076b6f2473fa3a80c255582f155cae35f9edbffdd78&o=&s=1"
-        alt=""
-        className="siImg"
-      />
+    <article className="searchItem">
+      <Link to={`/hotels/${item.id}`} className="siImgWrap">
+        <img
+          src={resolvedSrc}
+          alt={item.name}
+          className="siImg"
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.onerror = null;
+            e.currentTarget.src = resolvedFallback;
+          }}
+        />
+        <span className="siTypeTag">{item.category}</span>
+      </Link>
+
       <div className="siDesc">
-        <h1 className="siTitle">Tower Street Apartments</h1>
-        <span className="siDistance">500m from center</span>
-        <span className="siTaxiOp">Free airport taxi</span>
-        <span className="siSubtitle">
-          Studio Apartment with Air conditioning
-        </span>
-        <span className="siFeatures">
-          Entire studio • 1 bathroom • 21m² 1 full bed
-        </span>
-        <span className="siCancelOp">Free cancellation </span>
-        <span className="siCancelOpSubtitle">
-          You can cancel later, so lock in this great price today!
-        </span>
+        <div className="siMetaTop">
+          <span className="siCityTag">{item.city}</span>
+          <span className="siDistance">{item.region}</span>
+        </div>
+        <Link to={`/hotels/${item.id}`}>
+          <h2 className="siTitle">{item.name}</h2>
+        </Link>
+        <span className="siSubtitle">{item.address}</span>
+        <p className="siFeatures">{item.description}</p>
+        <div className="siBadges">
+          <span className="siInstantOp">Verified listing</span>
+          <span className="siCancelOp">Policies shown before booking</span>
+        </div>
       </div>
+
       <div className="siDetails">
-        <div className="siRating">
-          <span>Excellent</span>
-          <button>8.9</button>
-        </div>
+        {item.reviewCount > 0 ? (
+          <div className="siRating">
+            <div className="siRatingText">
+              <span className="siRatingWord">{getRatingLabel(item.rating)}</span>
+              <span className="siRatingSub">Verified property</span>
+            </div>
+            <span className="siRatingBadge">{item.rating}</span>
+          </div>
+        ) : (
+          <div className="siRatingPlaceholder">New listing</div>
+        )}
+
         <div className="siDetailTexts">
-          <span className="siPrice">$112</span>
-          <span className="siTaxOp">Includes taxes and fees</span>
-          <button className="siCheckButton">See availability</button>
+          <span className="siNightsLabel">
+            {nights} {nights === 1 ? "night" : "nights"}, {rooms}{" "}
+            {rooms === 1 ? "room" : "rooms"}
+          </span>
+          <span className="siPrice">{formatETB(estimatedTotal)}</span>
+          <span className="siTaxOp">
+            {formatETB(item.pricePerNight)}/night · Taxes and fees shown at checkout
+          </span>
+          <Link to={`/hotels/${item.id}`}>
+            <button type="button" className="siCheckButton">
+              See availability →
+            </button>
+          </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

@@ -1,65 +1,98 @@
+import { Link } from "react-router-dom";
+import useFetch from "../../hooks/useFetch";
+import {
+  formatETB,
+  getRatingLabel,
+  getUniqueLocalPhoto,
+  pickCardImage,
+} from "../../utils/formatters";
 import "./featuredProperties.css";
 
 const FeaturedProperties = () => {
+  const { data: result, loading } = useFetch("/hotels?limit=4");
+  const items = result?.items || [];
+  const usedImages = new Set();
+
   return (
-    <div className="fp">
-      <div className="fpItem">
-        <img
-          src="https://cf.bstatic.com/xdata/images/hotel/square600/13125860.webp?k=e148feeb802ac3d28d1391dad9e4cf1e12d9231f897d0b53ca067bde8a9d3355&o=&s=1"
-          alt=""
-          className="fpImg"
-        />
-        <span className="fpName">Aparthotel Stare Miasto</span>
-        <span className="fpCity">Madrid</span>
-        <span className="fpPrice">Starting from $120</span>
-        <div className="fpRating">
-          <button>8.9</button>
-          <span>Excellent</span>
+    <section className="fpSection">
+      <div className="sectionHeader">
+        <div>
+          <h2 className="sectionTitle">
+            Stays across Ethiopia
+          </h2>
+          <p className="sectionSubtitle">
+            A considered collection of stays, with clear ETB pricing
+          </p>
         </div>
+        <Link to="/hotels" className="sectionActionLink">
+          Explore all stays →
+        </Link>
       </div>
-      <div className="fpItem">
-        <img
-          src="https://cf.bstatic.com/xdata/images/hotel/max1280x900/215955381.jpg?k=ff739d1d9e0c8e233f78ee3ced82743ef0355e925df8db7135d83b55a00ca07a&o=&hp=1"
-          alt=""
-          className="fpImg"
-        />
-        <span className="fpName">Comfort Suites Airport</span>
-        <span className="fpCity">Austin</span>
-        <span className="fpPrice">Starting from $140</span>
-        <div className="fpRating">
-          <button>9.3</button>
-          <span>Exceptional</span>
+
+      {loading ? (
+        <div className="fp">
+          {[1, 2, 3, 4].map((n) => (
+            <div className="fpSkeleton skeleton" key={n} />
+          ))}
         </div>
-      </div>
-      <div className="fpItem">
-        <img
-          src="https://cf.bstatic.com/xdata/images/hotel/max1280x900/232902339.jpg?k=3947def526b8af0429568b44f9716e79667d640842c48de5e66fd2a8b776accd&o=&hp=1"
-          alt=""
-          className="fpImg"
-        />
-        <span className="fpName">Four Seasons Hotel</span>
-        <span className="fpCity">Lisbon</span>
-        <span className="fpPrice">Starting from $99</span>
-        <div className="fpRating">
-          <button>8.8</button>
-          <span>Excellent</span>
+      ) : items.length === 0 ? (
+        <div className="emptyState">
+          <h3>No properties available yet</h3>
+          <p>
+            Stays will appear here after their details are reviewed and
+            published.
+          </p>
+          <Link to="/hotels" className="btnPrimary">
+            Browse search page
+          </Link>
         </div>
-      </div>
-      <div className="fpItem">
-        <img
-          src="https://cf.bstatic.com/xdata/images/hotel/max1280x900/322658536.jpg?k=3fffe63a365fd0ccdc59210188e55188cdb7448b9ec1ddb71b0843172138ec07&o=&hp=1"
-          alt=""
-          className="fpImg"
-        />
-        <span className="fpName">Hilton Garden Inn</span>
-        <span className="fpCity">Berlin</span>
-        <span className="fpPrice">Starting from $105</span>
-        <div className="fpRating">
-          <button>8.9</button>
-          <span>Excellent</span>
+      ) : (
+        <div className="fp">
+          {items.map((item, idx) => {
+            const imgSrc = pickCardImage(item, idx, usedImages);
+            const fallbackSrc = getUniqueLocalPhoto(item.id, idx + 6);
+            return (
+              <Link
+                to={`/hotels/${item.id}`}
+                className="fpItem"
+                key={item.id}
+              >
+                <div className="fpImgWrap">
+                  <img
+                    src={imgSrc}
+                    alt={item.name}
+                    className="fpImg"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = fallbackSrc;
+                    }}
+                  />
+                  <span className="fpTypeBadge">{item.category}</span>
+                </div>
+                <div className="fpBody">
+                  <span className="fpCity">{item.city}</span>
+                  <h3 className="fpName">{item.name}</h3>
+                  <div className="fpBottomRow">
+                    <span className="fpPrice">
+                      From <strong>{formatETB(item.pricePerNight)}</strong> / night
+                    </span>
+                    {item.reviewCount > 0 && (
+                      <div className="fpRating">
+                        <span className="fpRatingScore">{item.rating}</span>
+                        <span className="fpRatingLabel">
+                          {getRatingLabel(item.rating)}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
 };
 

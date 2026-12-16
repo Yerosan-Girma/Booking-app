@@ -1,43 +1,88 @@
+import { useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import useFetch from "../../hooks/useFetch";
+import { SearchContext } from "../../context/SearchContext";
 import "./featured.css";
 
+const CITIES = [
+  {
+    name: "Addis Ababa",
+    tagline: "Capital Hub · Bole & Kazanchis",
+    img: "/images/cities/addis-ababa.jpg",
+  },
+  {
+    name: "Bahir Dar",
+    tagline: "Lake Tana & Blue Nile Falls",
+    img: "/images/cities/bahir-dar.jpg",
+  },
+  {
+    name: "Hawassa",
+    tagline: "Rift Valley Lakeshore Resorts",
+    img: "/images/cities/hawassa.jpg",
+  },
+  {
+    name: "Lalibela",
+    tagline: "Lasta Highlands & Heritage",
+    img: "/images/cities/lalibela.jpg",
+  },
+];
+
 const Featured = () => {
+  const { data, loading } = useFetch("/cities");
+  const { dates, options, dispatch } = useContext(SearchContext);
+  const navigate = useNavigate();
+
+  const handleCityClick = (cityName) => {
+    dispatch({
+      type: "NEW_SEARCH",
+      payload: { city: cityName, type: "", dates, options },
+    });
+    navigate("/hotels", { state: { destination: cityName, dates, options } });
+  };
+
   return (
-    <div className="featured">
-      <div className="featuredItem">
-        <img
-          src="https://cf.bstatic.com/xdata/images/city/max500/957801.webp?k=a969e39bcd40cdcc21786ba92826063e3cb09bf307bcfeac2aa392b838e9b7a5&o="
-          alt=""
-          className="featuredImg"
-        />
-        <div className="featuredTitles">
-          <h1>Dublin</h1>
-          <h2>123 properties</h2>
+    <section className="featuredSection">
+      <div className="sectionHeader">
+        <div>
+          <h2 className="sectionTitle">Trending Ethiopian Destinations</h2>
+          <p className="sectionSubtitle">
+            Discover stays across Ethiopia&apos;s cultural, lakeside, and business hubs
+          </p>
         </div>
       </div>
-      
-      <div className="featuredItem">
-        <img
-          src="https://cf.bstatic.com/xdata/images/city/max500/690334.webp?k=b99df435f06a15a1568ddd5f55d239507c0156985577681ab91274f917af6dbb&o="
-          alt=""
-          className="featuredImg"
-        />
-        <div className="featuredTitles">
-          <h1>Reno</h1>
-          <h2>533 properties</h2>
-        </div>
+
+      <div className="featured">
+        {loading
+          ? CITIES.map((c) => <div className="featuredSkeleton skeleton" key={c.name} />)
+          : CITIES.map((city, idx) => {
+              const count =
+                data?.find((item) => item.name === city.name)?.propertyCount ?? 0;
+              return (
+                <button
+                  type="button"
+                  className="featuredItem"
+                  key={city.name}
+                  onClick={() => handleCityClick(city.name)}
+                >
+                  <img
+                    src={city.img}
+                    alt={city.name}
+                    className="featuredImg"
+                    loading="lazy"
+                  />
+                  <div className="featuredOverlay" />
+                  <div className="featuredTitles">
+                    <h3>{city.name}</h3>
+                    <p>{city.tagline}</p>
+                    <span className="featuredBadge">
+                      {count} {count === 1 ? "property" : "properties"} →
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
       </div>
-      <div className="featuredItem">
-        <img
-          src="https://cf.bstatic.com/xdata/images/city/max500/689422.webp?k=2595c93e7e067b9ba95f90713f80ba6e5fa88a66e6e55600bd27a5128808fdf2&o="
-          alt=""
-          className="featuredImg"
-        />
-        <div className="featuredTitles">
-          <h1>Austin</h1>
-          <h2>532 properties</h2>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 };
 

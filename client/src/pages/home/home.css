@@ -1,12 +1,933 @@
-.homeContainer{
-  margin-top: 50px;
+.homePage {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   Page-wide Fixed Hotel & Ambient Atmosphere (strictly behind all content)
+   ========================================================================== */
+
+.homeAtmosphere {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: layout paint;
+  background-color: var(--bg-page);
+}
+
+.homePhotoSlides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.34;
+}
+
+.homePhotoSlide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  z-index: 0;
+  transform: scale(1.02) translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.homePhotoSlide.is-previous {
+  opacity: 0;
+  z-index: 1;
+}
+
+.homePhotoSlide.is-active {
+  opacity: 1;
+  z-index: 2;
+}
+
+/* Soft ivory wash preserving text contrast while keeping people & hotel scenery visible */
+.homeAtmosphereScrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 80% 72% at 50% 48%,
+      color-mix(in srgb, var(--bg-page) 80%, transparent) 0%,
+      color-mix(in srgb, var(--bg-page) 66%, transparent) 62%,
+      color-mix(in srgb, var(--bg-page) 48%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bg-page) 68%, transparent) 0%,
+      color-mix(in srgb, var(--bg-page) 54%, transparent) 55%,
+      color-mix(in srgb, var(--bg-page) 72%, transparent) 100%
+    );
+}
+
+.homeVeil {
+  position: absolute;
+  inset: -14%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.homeVeil--warm {
+  background:
+    radial-gradient(
+      ellipse 68% 58% at 18% 22%,
+      color-mix(in srgb, var(--color-accent) 14%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 62% 54% at 84% 68%,
+      color-mix(in srgb, var(--color-clay) 12%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      128deg,
+      color-mix(in srgb, var(--bg-muted) 24%, transparent) 0%,
+      transparent 48%,
+      color-mix(in srgb, var(--color-accent-soft) 28%, transparent) 100%
+    );
+  opacity: 0.68;
+  animation: homeVeilWarm 11s linear infinite;
+}
+
+.homeVeil--cool {
+  background:
+    radial-gradient(
+      ellipse 64% 56% at 78% 18%,
+      color-mix(in srgb, var(--color-emerald) 12%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 60% 54% at 22% 82%,
+      color-mix(in srgb, var(--color-navy-mid) 10%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      235deg,
+      color-mix(in srgb, var(--color-emerald-soft) 24%, transparent) 0%,
+      transparent 52%,
+      color-mix(in srgb, var(--color-primary-soft) 20%, transparent) 100%
+    );
+  opacity: 0.6;
+  animation: homeVeilCool 14s -5s linear infinite;
+}
+
+.homeOrb {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.homeOrb--forest {
+  top: -8%;
+  left: -14%;
+  width: clamp(30rem, 52vw, 56rem);
+  aspect-ratio: 1.15 / 1;
+  opacity: 0.72;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-emerald) 21%, transparent) 0%,
+    color-mix(in srgb, var(--color-navy-mid) 14%, transparent) 26%,
+    color-mix(in srgb, var(--color-accent) 8%, transparent) 48%,
+    color-mix(in srgb, var(--color-emerald) 3%, transparent) 64%,
+    transparent 74%
+  );
+  animation: homeOrbForest 12s linear infinite;
+}
+
+.homeOrb--clay {
+  top: 12%;
+  right: -14%;
+  width: clamp(28rem, 48vw, 50rem);
+  aspect-ratio: 1 / 1.12;
+  opacity: 0.68;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-clay) 22%, transparent) 0%,
+    color-mix(in srgb, var(--color-primary) 13%, transparent) 28%,
+    color-mix(in srgb, var(--color-accent) 10%, transparent) 50%,
+    color-mix(in srgb, var(--color-clay) 3%, transparent) 66%,
+    transparent 74%
+  );
+  animation: homeOrbClay 11s -4s linear infinite;
+}
+
+.homeOrb--gold {
+  bottom: -20%;
+  right: 12%;
+  width: clamp(28rem, 46vw, 48rem);
+  aspect-ratio: 1.18 / 1;
+  opacity: 0.66;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-accent) 24%, transparent) 0%,
+    color-mix(in srgb, var(--color-clay) 11%, transparent) 30%,
+    color-mix(in srgb, var(--color-emerald) 6%, transparent) 52%,
+    color-mix(in srgb, var(--color-accent) 2%, transparent) 66%,
+    transparent 74%
+  );
+  animation: homeOrbGold 13s -6s linear infinite;
+}
+
+.homeOrb--canopy {
+  bottom: -14%;
+  left: -10%;
+  width: clamp(26rem, 44vw, 46rem);
+  aspect-ratio: 1.08 / 1;
+  opacity: 0.62;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-navy) 17%, transparent) 0%,
+    color-mix(in srgb, var(--color-emerald) 13%, transparent) 30%,
+    color-mix(in srgb, var(--color-accent) 7%, transparent) 52%,
+    color-mix(in srgb, var(--color-navy) 2%, transparent) 66%,
+    transparent 74%
+  );
+  animation: homeOrbCanopy 10s -3s linear infinite;
+}
+
+/* ==========================================================================
+   Hero Hotel Motion Showcase (clipped inside .header; floats above main)
+   ========================================================================== */
+
+.homePage > .header {
+  position: relative;
+  isolation: isolate;
+  z-index: 10;
+  background: linear-gradient(
+    135deg,
+    var(--color-navy-deep) 0%,
+    var(--color-navy) 54%,
+    var(--color-navy-mid) 100%
+  );
+}
+
+.homeHeroBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: layout paint;
+}
+
+.homeHeroSlides {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.homeHeroSlide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  z-index: 0;
+  transform: scale(1.01) translate3d(0, 0, 0);
+  will-change: transform, opacity;
+  transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.homeHeroSlide.is-previous {
+  opacity: 0;
+  z-index: 1;
+}
+
+.homeHeroSlide.is-active {
+  opacity: 1;
+  z-index: 2;
+}
+
+.homeHeroSlide.is-active,
+.homeHeroSlide.is-previous,
+.homePhotoSlide.is-active,
+.homePhotoSlide.is-previous {
+  animation-duration: 4.8s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+}
+
+.homeSlide--zoomIn.is-active,
+.homeSlide--zoomIn.is-previous {
+  animation-name: homeMotionZoomIn;
+}
+
+.homeSlide--zoomOut.is-active,
+.homeSlide--zoomOut.is-previous {
+  animation-name: homeMotionZoomOut;
+}
+
+.homeSlide--panLeft.is-active,
+.homeSlide--panLeft.is-previous {
+  animation-name: homeMotionPanLeft;
+}
+
+.homeSlide--panRight.is-active,
+.homeSlide--panRight.is-previous {
+  animation-name: homeMotionPanRight;
+}
+
+/* Directional Sefar forest scrim: keeps left text high-contrast while letting
+   hotel guests, concierge, courtyard lanterns, and lakeside views shine */
+.homeHeroScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      98deg,
+      color-mix(in srgb, var(--color-navy-deep) 88%, transparent) 0%,
+      color-mix(in srgb, var(--color-navy-deep) 68%, transparent) 34%,
+      color-mix(in srgb, var(--color-navy) 28%, transparent) 60%,
+      color-mix(in srgb, var(--color-navy-deep) 18%, transparent) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-navy-deep) 40%, transparent) 0%,
+      transparent 30%,
+      transparent 66%,
+      color-mix(in srgb, var(--color-navy-deep) 52%, transparent) 100%
+    );
+}
+
+.homeHeroWash {
+  position: absolute;
+  inset: -14%;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.homeHeroWash--dawn {
+  background:
+    radial-gradient(
+      ellipse 56% 86% at 16% 18%,
+      color-mix(in srgb, var(--color-accent) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 48% 80% at 84% 78%,
+      color-mix(in srgb, var(--color-emerald) 18%, transparent),
+      transparent 72%
+    );
+  opacity: 0.62;
+  animation: homeHeroWashDawn 10s linear infinite;
+}
+
+.homeHeroWash--twilight {
+  background:
+    radial-gradient(
+      ellipse 52% 84% at 88% 28%,
+      color-mix(in srgb, var(--color-clay) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 48% 76% at 24% 84%,
+      color-mix(in srgb, var(--color-navy-mid) 22%, transparent),
+      transparent 72%
+    );
+  opacity: 0.48;
+  animation: homeHeroWashTwilight 13s -5s linear infinite;
+}
+
+.homeHeroOrb {
+  position: absolute;
+  z-index: 4;
+  display: block;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.homeHeroOrb--gold {
+  top: -36%;
+  left: -8%;
+  width: clamp(22rem, 42vw, 38rem);
+  aspect-ratio: 1.25 / 1;
+  opacity: 0.62;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-accent) 24%, transparent) 0%,
+    color-mix(in srgb, var(--color-emerald) 10%, transparent) 38%,
+    transparent 72%
+  );
+  animation: homeHeroOrbGold 11s linear infinite;
+}
+
+.homeHeroOrb--clay {
+  top: -12%;
+  right: -8%;
+  width: clamp(22rem, 40vw, 36rem);
+  aspect-ratio: 1.15 / 1;
+  opacity: 0.62;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-clay) 24%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 12%, transparent) 36%,
+    transparent 72%
+  );
+  animation: homeHeroOrbClay 9.5s -3s linear infinite;
+}
+
+.homeHeroOrb--emerald {
+  bottom: -44%;
+  left: 28%;
+  width: clamp(24rem, 44vw, 40rem);
+  aspect-ratio: 1.35 / 1;
+  opacity: 0.54;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-emerald) 24%, transparent) 0%,
+    color-mix(in srgb, var(--color-accent) 10%, transparent) 42%,
+    transparent 72%
+  );
+  animation: homeHeroOrbEmerald 12s -6s linear infinite;
+}
+
+/* ==========================================================================
+   Hero Live Scene Switcher Pill
+   ========================================================================== */
+
+.heroSceneBar {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: rgba(11, 45, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 30px rgba(11, 45, 34, 0.28);
+  flex-shrink: 0;
+}
+
+.heroSceneCaption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.94);
+  letter-spacing: 0.01em;
+}
+
+.heroSceneDotLive {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(216, 166, 74, 0.25);
+  animation: heroLivePulse 1.8s ease-in-out infinite;
+}
+
+.heroSceneDots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.heroSceneDot {
+  position: relative;
+  width: 10px;
+  height: 6px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.34);
+  overflow: hidden;
+  cursor: pointer;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.heroSceneDot:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.heroSceneDot.active {
+  width: 30px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.heroSceneDotFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.heroSceneDot.active .heroSceneDotFill {
+  animation: heroProgressFill 3.5s linear forwards;
+}
+
+.heroSceneBar:hover .heroSceneDot.active .heroSceneDotFill {
+  animation-play-state: paused;
+}
+
+/* ==========================================================================
+   Main Content, Newsletter Continuity, and Footer Stacking
+   ========================================================================== */
+
+.homeContainer {
+  position: relative;
+  z-index: 2;
+  margin-top: 64px;
+  padding: 0 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 30px;
+  gap: 52px;
+  flex: 1;
 }
 
-.homeTitle{
-  width: 1024px;
-  font-size: 20px;
+.homePage > .mail {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--color-navy-deep) 0%,
+    var(--color-navy) 52%,
+    var(--color-navy-mid) 100%
+  );
+}
+
+.homePage > .mail::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 46% 82% at 16% 24%,
+      color-mix(in srgb, var(--color-accent) 24%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 48% 82% at 86% 74%,
+      color-mix(in srgb, var(--color-clay) 26%, transparent),
+      transparent 72%
+    );
+  opacity: 0.76;
+  will-change: transform, opacity;
+  animation: homeMailGlow 12s -4s linear infinite;
+}
+
+.homePage > .mail .mailInner {
+  position: relative;
+  z-index: 1;
+}
+
+.homePage > .footer {
+  position: relative;
+  z-index: 2;
+}
+
+/* ==========================================================================
+   Crisp Directional Motion Keyframes (transform & opacity only)
+   ========================================================================== */
+
+@keyframes homeMotionZoomIn {
+  0% {
+    transform: scale(1.01) translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-1%, -0.45%, 0);
+  }
+}
+
+@keyframes homeMotionZoomOut {
+  0% {
+    transform: scale(1.1) translate3d(0.7%, 0.35%, 0);
+  }
+  100% {
+    transform: scale(1.01) translate3d(-0.4%, -0.15%, 0);
+  }
+}
+
+@keyframes homeMotionPanLeft {
+  0% {
+    transform: scale(1.07) translate3d(1.6%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(-1.5%, -0.45%, 0);
+  }
+}
+
+@keyframes homeMotionPanRight {
+  0% {
+    transform: scale(1.06) translate3d(-1.5%, 0.25%, 0);
+  }
+  100% {
+    transform: scale(1.08) translate3d(1.4%, -0.35%, 0);
+  }
+}
+
+@keyframes heroProgressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes heroLivePulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.65;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes homeVeilWarm {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.5;
+  }
+  25% {
+    transform: translate3d(1.4%, 1.3%, 0) scale(1.03);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(2.6%, 0, 0) scale(1.05);
+    opacity: 0.82;
+  }
+  75% {
+    transform: translate3d(1.3%, -1.3%, 0) scale(1.01);
+    opacity: 0.58;
+  }
+}
+
+@keyframes homeVeilCool {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 0.74;
+  }
+  25% {
+    transform: translate3d(-1.2%, 1.1%, 0) scale(1.01);
+    opacity: 0.52;
+  }
+  50% {
+    transform: translate3d(-2.4%, 0, 0) scale(1);
+    opacity: 0.44;
+  }
+  75% {
+    transform: translate3d(-1.2%, -1.1%, 0) scale(1.03);
+    opacity: 0.66;
+  }
+}
+
+@keyframes homeOrbForest {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.98);
+    opacity: 0.62;
+  }
+  25% {
+    transform: translate3d(5.8vw, 5.2vh, 0) scale(1.05);
+    opacity: 0.84;
+  }
+  50% {
+    transform: translate3d(11.4vw, 0, 0) scale(1.06);
+    opacity: 0.82;
+  }
+  75% {
+    transform: translate3d(5.8vw, -5.2vh, 0) scale(0.99);
+    opacity: 0.62;
+  }
+}
+
+@keyframes homeOrbClay {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 0.6;
+  }
+  25% {
+    transform: translate3d(-5.6vw, 4.8vh, 0) scale(0.98);
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(-11.2vw, 0, 0) scale(0.97);
+    opacity: 0.78;
+  }
+  75% {
+    transform: translate3d(-5.6vw, -4.8vh, 0) scale(1.03);
+    opacity: 0.58;
+  }
+}
+
+@keyframes homeOrbGold {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.98);
+    opacity: 0.56;
+  }
+  25% {
+    transform: translate3d(-4.8vw, -5vh, 0) scale(1.04);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate3d(-9.6vw, 0, 0) scale(1.05);
+    opacity: 0.76;
+  }
+  75% {
+    transform: translate3d(-4.8vw, 5vh, 0) scale(0.97);
+    opacity: 0.56;
+  }
+}
+
+@keyframes homeOrbCanopy {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.02);
+    opacity: 0.54;
+  }
+  25% {
+    transform: translate3d(4.6vw, -4vh, 0) scale(0.97);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translate3d(9.2vw, 0, 0) scale(0.97);
+    opacity: 0.72;
+  }
+  75% {
+    transform: translate3d(4.6vw, 4vh, 0) scale(1.03);
+    opacity: 0.54;
+  }
+}
+
+@keyframes homeHeroWashDawn {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.46;
+  }
+  37.5% {
+    transform: translate3d(2%, 0.7%, 0) scale(1.04);
+    opacity: 0.86;
+  }
+  62.5% {
+    transform: translate3d(2%, -0.7%, 0) scale(1.03);
+    opacity: 0.7;
+  }
+}
+
+@keyframes homeHeroWashTwilight {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 0.8;
+  }
+  37.5% {
+    transform: translate3d(-1.9%, 0.7%, 0) scale(1);
+    opacity: 0.44;
+  }
+  62.5% {
+    transform: translate3d(-1.9%, -0.7%, 0) scale(1.01);
+    opacity: 0.54;
+  }
+}
+
+@keyframes homeHeroOrbGold {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.98);
+    opacity: 0.54;
+  }
+  37.5% {
+    transform: translate3d(4.4vw, 1.3vh, 0) scale(1.06);
+    opacity: 0.84;
+  }
+  75% {
+    transform: translate3d(2.6vw, -1.8vh, 0) scale(1.01);
+    opacity: 0.6;
+  }
+}
+
+@keyframes homeHeroOrbClay {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 0.56;
+  }
+  37.5% {
+    transform: translate3d(-4.3vw, 1.4vh, 0) scale(0.96);
+    opacity: 0.84;
+  }
+  75% {
+    transform: translate3d(-2.5vw, -2vh, 0) scale(1.02);
+    opacity: 0.58;
+  }
+}
+
+@keyframes homeHeroOrbEmerald {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(0.98);
+    opacity: 0.5;
+  }
+  37.5% {
+    transform: translate3d(4.1vw, -1.1vh, 0) scale(1.05);
+    opacity: 0.78;
+  }
+  75% {
+    transform: translate3d(2.4vw, 1.6vh, 0) scale(1);
+    opacity: 0.54;
+  }
+}
+
+@keyframes homeMailGlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.56;
+  }
+  37.5% {
+    transform: translate3d(2%, -0.8%, 0) scale(1.04);
+    opacity: 0.9;
+  }
+  75% {
+    transform: translate3d(1.2%, 1.2%, 0) scale(1.01);
+    opacity: 0.64;
+  }
+}
+
+/* ==========================================================================
+   Responsive Adjustments (Tablet <= 900px, Mobile <= 640px)
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .homeContainer {
+    margin-top: 148px;
+  }
+
+  .heroSceneBar {
+    align-items: flex-start;
+    align-self: flex-start;
+  }
+
+  .homeHeroScrim {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-navy-deep) 88%, transparent) 0%,
+      color-mix(in srgb, var(--color-navy-deep) 74%, transparent) 46%,
+      color-mix(in srgb, var(--color-navy) 54%, transparent) 100%
+    );
+  }
+
+  .homeOrb--forest {
+    top: -4%;
+    left: -24%;
+    width: clamp(26rem, 72vw, 42rem);
+  }
+
+  .homeOrb--clay {
+    top: 22%;
+    right: -28%;
+    width: clamp(25rem, 68vw, 40rem);
+  }
+
+  .homeOrb--gold {
+    bottom: -14%;
+    right: -12%;
+    width: clamp(25rem, 66vw, 38rem);
+  }
+
+  .homeOrb--canopy {
+    bottom: -10%;
+    left: -22%;
+    width: clamp(24rem, 64vw, 36rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .homeHeroScrim {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-navy-deep) 88%, transparent) 0%,
+      color-mix(in srgb, var(--color-navy-deep) 74%, transparent) 55%,
+      color-mix(in srgb, var(--color-navy) 60%, transparent) 100%
+    );
+  }
+
+  .homePhotoSlides {
+    opacity: 0.25;
+  }
+
+  .homeOrb--forest {
+    top: -4%;
+    left: -38%;
+    width: clamp(24rem, 96vw, 34rem);
+  }
+
+  .homeOrb--clay {
+    top: 28%;
+    right: -46%;
+    width: clamp(23rem, 92vw, 33rem);
+  }
+
+  .homeOrb--gold {
+    bottom: -10%;
+    right: -24%;
+    width: clamp(24rem, 94vw, 34rem);
+  }
+
+  .homeOrb--canopy {
+    bottom: 8%;
+    left: -40%;
+    width: clamp(22rem, 88vw, 31rem);
+  }
+}
+
+/* ==========================================================================
+   Reduced-Motion Accessibility
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .homeHeroSlide,
+  .homePhotoSlide,
+  .homeVeil,
+  .homeOrb,
+  .homeHeroWash,
+  .homeHeroOrb,
+  .homePage > .mail::before,
+  .heroSceneDotLive,
+  .heroSceneDot.active .heroSceneDotFill {
+    animation: none;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .heroSceneDot.active .heroSceneDotFill {
+    transform: scaleX(1);
+  }
 }

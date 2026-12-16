@@ -1,30 +1,77 @@
-.mail{
+.mail {
   width: 100%;
-  margin-top: 50px;
-  background-color: #003580;
-  color: white;
+  margin-top: 32px;
+  background: linear-gradient(135deg, var(--color-navy) 0%, var(--color-navy-mid) 100%);
+  color: #ffffff;
+  display: flex;
+  justify-content: center;
+  padding: 56px 20px;
+}
+
+.mailInner {
+  width: 100%;
+  max-width: 620px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
-  padding: 50px;
+  text-align: center;
+  gap: 14px;
 }
 
-.mailInputContainer>input{
-  width: 300px;
-  height: 30px;
-  padding: 10px;
-  border: none;
-  margin-right: 10px;
-  border-radius: 5px;
+.mailTitle {
+  font-size: 28px;
+  font-weight: 800;
 }
 
-.mailInputContainer>button{
-  height: 50px;
-  background-color: #0071c2;
-  color: white;
-  font-weight: 500;
+.mailDesc {
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mailInputContainer {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 480px;
+  margin-top: 6px;
+}
+
+.mailInputContainer input {
+  flex: 1;
+  height: 46px;
+  padding: 0 16px;
   border: none;
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
+  outline: none;
+  font-size: 14px;
+}
+
+.mailInputContainer button {
+  height: 46px;
+  padding: 0 22px;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  border-radius: var(--radius-sm);
   cursor: pointer;
+  transition: background var(--transition);
+}
+
+.mailInputContainer button:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.mailConfirmed {
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .mailInputContainer {
+    flex-direction: column;
+  }
 }

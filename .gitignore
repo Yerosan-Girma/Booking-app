@@ -1,6 +1,5 @@
 # Dependencies
 node_modules/
-package-lock.json
 
 # Environment variables
 .env
@@ -26,10 +25,14 @@ npm-debug.log*
 # Build output
 dist/
 build/
+api/public/uploads/
 
 # Temporary files
 tmp/
 temp/
+
+# Local documentation (kept local, not committed)
+/*.md
 
 # Project-specific
 .qodo/

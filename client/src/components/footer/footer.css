@@ -1,23 +1,67 @@
-.footer{
+.footer {
   width: 100%;
-  width: 1024px;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px 24px;
+}
+
+.footerInner {
+  width: 100%;
+  max-width: var(--container-max);
+  font-size: 13px;
+}
+
+.fLists {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin-bottom: 32px;
+}
+
+.fCol h4 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.fList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fListItem a {
+  color: var(--text-secondary);
+  transition: color var(--transition);
+}
+
+.fListItem a:hover {
+  color: var(--color-primary);
+}
+
+.fContact {
+  margin-top: 6px;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
-.fLists{
-  width: 100%;
+.fBottom {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 18px;
   display: flex;
   justify-content: space-between;
-  margin-bottom: 50px;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--text-muted);
 }
 
-.fList{
-  list-style: none;
-  padding: 0;
-}
-
-.fListItem{
-  margin-bottom: 10px;
-  color: #003580;
-  cursor: pointer;
+@media (max-width: 640px) {
+  .fLists {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 }

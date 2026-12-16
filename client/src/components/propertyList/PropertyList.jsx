@@ -1,64 +1,85 @@
+import { useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { SearchContext } from "../../context/SearchContext";
 import "./propertyList.css";
 
+const PROPERTY_TYPES = [
+  {
+    key: "budget",
+    label: "Budget stays",
+    img: "/images/types/hotel.jpg",
+  },
+  {
+    key: "midrange",
+    label: "Mid-range",
+    img: "/images/types/apartment.jpg",
+  },
+  {
+    key: "luxury",
+    label: "Luxury",
+    img: "/images/types/resort.jpg",
+  },
+  {
+    key: "guesthouse",
+    label: "Guesthouses",
+    img: "/images/types/ecolodge.jpg",
+  },
+  {
+    key: "resort",
+    label: "Resorts",
+    img: "/images/types/resort.jpg",
+  },
+];
+
 const PropertyList = () => {
+  const { dates, options, dispatch } = useContext(SearchContext);
+  const navigate = useNavigate();
+
+  const handleTypeClick = (typeKey) => {
+    dispatch({
+      type: "NEW_SEARCH",
+      payload: { city: "", type: typeKey, dates, options },
+    });
+    navigate(`/hotels?category=${encodeURIComponent(typeKey)}`, {
+      state: { destination: "", type: typeKey, dates, options },
+    });
+  };
+
   return (
-    <div className="pList">
-      <div className="pListItem">
-        <img
-          src="https://cf.bstatic.com/xdata/images/xphoto/square300/57584488.webp?k=bf724e4e9b9b75480bbe7fc675460a089ba6414fe4693b83ea3fdd8e938832a6&o="
-          alt=""
-          className="pListImg"
-        />
-        <div className="pListTitles">
-          <h1>Hotels</h1>
-          <h2>233 hotels</h2>
+    <section className="pListSection">
+      <div className="sectionHeader">
+        <div>
+          <h2 className="sectionTitle">Browse by property type</h2>
+          <p className="sectionSubtitle">
+            Choose the Ethiopian stay style that fits your journey
+          </p>
         </div>
       </div>
-      <div className="pListItem">
-        <img
-          src="https://cf.bstatic.com/static/img/theme-index/carousel_320x240/card-image-apartments_300/9f60235dc09a3ac3f0a93adbc901c61ecd1ce72e.jpg"
-          alt=""
-          className="pListImg"
-        />
-        <div className="pListTitles">
-          <h1>Apartments</h1>
-          <h2>2331 hotels</h2>
-        </div>
+
+      <div className="pList">
+        {PROPERTY_TYPES.map((item) => (
+                <button
+                  type="button"
+                  className="pListItem"
+                  key={item.key}
+                  onClick={() => handleTypeClick(item.key)}
+                >
+                  <div className="pListImgWrap">
+                    <img
+                      src={item.img}
+                      alt={item.label}
+                      className="pListImg"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="pListTitles">
+                    <h3>{item.label}</h3>
+                    <p>Explore stays</p>
+                  </div>
+                </button>
+              ))}
       </div>
-      <div className="pListItem">
-        <img
-          src="https://cf.bstatic.com/static/img/theme-index/carousel_320x240/bg_resorts/6f87c6143fbd51a0bb5d15ca3b9cf84211ab0884.jpg"
-          alt=""
-          className="pListImg"
-        />
-        <div className="pListTitles">
-          <h1>Resorts</h1>
-          <h2>2331 hotels</h2>
-        </div>
-      </div>
-      <div className="pListItem">
-        <img
-          src="https://cf.bstatic.com/static/img/theme-index/carousel_320x240/card-image-villas_300/dd0d7f8202676306a661aa4f0cf1ffab31286211.jpg"
-          alt=""
-          className="pListImg"
-        />
-        <div className="pListTitles">
-          <h1>Villas</h1>
-          <h2>2331 hotels</h2>
-        </div>
-      </div>
-      <div className="pListItem">
-        <img
-          src="https://cf.bstatic.com/static/img/theme-index/carousel_320x240/card-image-chalet_300/8ee014fcc493cb3334e25893a1dee8c6d36ed0ba.jpg"
-          alt=""
-          className="pListImg"
-        />
-        <div className="pListTitles">
-          <h1>Cabins</h1>
-          <h2>2331 hotels</h2>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 };
 

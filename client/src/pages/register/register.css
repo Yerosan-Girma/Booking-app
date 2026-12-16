@@ -1,0 +1,15 @@
+.registerContainer {
+  max-width: 840px;
+}
+
+.registerGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+@media (max-width: 520px) {
+  .registerGrid {
+    grid-template-columns: 1fr;
+  }
+}

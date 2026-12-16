@@ -1,0 +1,164 @@
+.authPage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.login {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.lContainer {
+  width: 100%;
+  max-width: 644px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.authHeader h1 {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.authHeader p {
+  margin-top: 10px;
+  font-size: 20px;
+  color: var(--text-secondary);
+}
+
+.authField {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.authField label {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.lInput {
+  height: 66px;
+  padding: 0 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 20px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+
+.lInput:focus {
+  border-color: var(--color-primary);
+}
+
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordWrap .lInput {
+  width: 100%;
+  padding-right: 42px;
+}
+
+.passwordToggle {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+}
+
+.authError {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.lButton {
+  border: none;
+  min-height: 70px;
+  padding: 16px 22px;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 22px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+
+.lButton:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+
+.lButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.authFooterText {
+  text-align: center;
+  font-size: 20px;
+  color: var(--text-secondary);
+}
+
+.authFooterText a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.authFooterText a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .login {
+    padding: 24px 16px;
+  }
+
+  .lContainer {
+    padding: 28px 22px;
+  }
+
+  .authHeader h1 {
+    font-size: 30px;
+  }
+
+  .authHeader p,
+  .authFooterText {
+    font-size: 16px;
+  }
+
+  .authField label {
+    font-size: 15px;
+  }
+
+  .lInput {
+    height: 54px;
+    font-size: 16px;
+  }
+
+  .lButton {
+    min-height: 58px;
+    font-size: 18px;
+  }
+}

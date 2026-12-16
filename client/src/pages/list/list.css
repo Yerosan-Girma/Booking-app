@@ -1,83 +1,239 @@
+.listPage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
 .listContainer {
   display: flex;
   justify-content: center;
-  margin-top: 20px;
+  padding: 28px 20px 56px;
+  flex: 1;
 }
 
 .listWrapper {
   width: 100%;
-  max-width: 1024px;
-  display: flex;
-  gap: 20px;
+  max-width: var(--container-max);
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+  align-items: start;
 }
 
 .listSearch {
-  flex: 1;
-  background-color: #febb02;
-  padding: 10px;
-  border-radius: 10px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 20px;
+  border-radius: var(--radius-lg);
   position: sticky;
-  top: 10px;
-  height: max-content;
+  top: 84px;
+  box-shadow: var(--shadow-sm);
 }
 
-.lsTitle{
-  font-size: 20px;
-  color: #555;
-  margin-bottom: 10px;
+.lsTitle {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 16px;
 }
 
-.lsItem{
+.lsForm {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin-bottom: 10px;
+  gap: 14px;
 }
 
-.lsItem>label{
-  font-size: 12px;
-}
-
-.lsItem>input{
-  height: 30px;
-  border: none;
-  padding: 5px;
-}
-.lsItem>span{
-  height: 30px;
-  padding: 5px;
-  background-color: white;
+.lsItem {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.lsItem > label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.lsItem > input,
+.lsItem > select,
+.lsDateBtn {
+  height: 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  background-color: #ffffff;
+  color: var(--text-primary);
+  font-size: 14px;
+  text-align: left;
+}
+
+.lsDateBtn {
   cursor: pointer;
+  font-weight: 500;
 }
 
-.lsOptions{
-  padding: 10px;
+.lsDatePopover {
+  position: absolute;
+  top: 66px;
+  left: 0;
+  z-index: 40;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
-.lsOptionItem{
+.lsOptions {
+  background: var(--bg-muted);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lsOptionItem {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 10px;
-  color: #555;
-  font-size: 12px;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: 13px;
 }
 
-.lsOptionInput{
-  width: 50px;
+.lsOptionInput {
+  width: 72px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  text-align: right;
+  background: #ffffff;
 }
 
-.listSearch>button{
-  padding: 10px;
-  background-color: #0071c2;
-  color: white;
+.lsSubmitBtn {
+  padding: 12px;
+  background-color: var(--color-primary);
+  color: #ffffff;
   border: none;
+  border-radius: var(--radius-sm);
   width: 100%;
-  font-weight: 500;
+  font-weight: 700;
+  font-size: 14px;
   cursor: pointer;
+  transition: background var(--transition);
+}
+
+.lsSubmitBtn:hover {
+  background-color: var(--color-primary-hover);
 }
 
 .listResult {
-  flex: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.listResultsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+}
+
+.listResultsHeader h1 {
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.listResultsHeader p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.listSortWrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.listSortWrap select {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+}
+
+.listSkeletonStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.listSkeletonCard {
+  height: 210px;
+}
+
+.mobileFilterBar {
+  display: none;
+}
+
+.quickCityChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quickCityChip {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  padding: 6px 14px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.quickCityChip:hover {
+  border-color: var(--color-navy-mid);
+  color: var(--color-navy-mid);
+}
+
+.quickCityChip.active {
+  background: var(--color-navy);
+  border-color: var(--color-navy);
+  color: #ffffff;
+}
+
+@media (max-width: 860px) {
+  .listWrapper {
+    grid-template-columns: 1fr;
+  }
+
+  .mobileFilterBar {
+    display: block;
+  }
+
+  .listSearch {
+    position: static;
+    display: none;
+  }
+
+  .listSearch.open {
+    display: block;
+  }
 }

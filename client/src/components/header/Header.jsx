@@ -1,133 +1,221 @@
 import {
   faBed,
+  faBuilding,
   faCalendarDays,
-  faCar,
   faPerson,
-  faPlane,
-  faTaxi,
+  faUmbrellaBeach,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import "./header.css";
 import { DateRange } from "react-date-range";
-import { useState } from "react";
-import "react-date-range/dist/styles.css"; // main css file
-import "react-date-range/dist/theme/default.css"; // theme css file
+import { useContext, useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
+import { SearchContext } from "../../context/SearchContext";
+import { AuthContext } from "../../context/AuthContext";
 
-const Header = ({ type }) => {
-  const [destination, setDestination] = useState("");
+const PROPERTY_TABS = [
+  { label: "All Stays", value: "", icon: faBed },
+  { label: "Budget", value: "budget", icon: faBed },
+  { label: "Mid-range", value: "midrange", icon: faBuilding },
+  { label: "Luxury", value: "luxury", icon: faBuilding },
+  { label: "Guesthouses", value: "guesthouse", icon: faBed },
+  { label: "Resorts", value: "resort", icon: faUmbrellaBeach },
+];
+
+const Header = ({ type, activePropertyType = "", backdrop = null, sceneControls = null }) => {
+  const { city, dates: contextDates, options: contextOptions, dispatch } =
+    useContext(SearchContext);
+  const { user } = useContext(AuthContext);
+
+  const [destination, setDestination] = useState(city || "");
+  const [selectedType, setSelectedType] = useState(activePropertyType);
   const [openDate, setOpenDate] = useState(false);
-  const [date, setDate] = useState([
-    {
-      startDate: new Date(),
-      endDate: new Date(),
-      key: "selection",
-    },
-  ]);
+  const [dates, setDates] = useState(
+    contextDates?.length > 0
+      ? contextDates
+      : [
+          {
+            startDate: new Date(),
+            endDate: new Date(Date.now() + 86400000),
+            key: "selection",
+          },
+        ]
+  );
   const [openOptions, setOpenOptions] = useState(false);
   const [options, setOptions] = useState({
-    adult: 1,
-    children: 0,
-    room: 1,
+    adult: contextOptions?.adult || 2,
+    children: contextOptions?.children || 0,
+    room: contextOptions?.room || 1,
   });
 
+  const dateRef = useRef(null);
+  const optionsRef = useRef(null);
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (dateRef.current && !dateRef.current.contains(event.target)) {
+        setOpenDate(false);
+      }
+      if (optionsRef.current && !optionsRef.current.contains(event.target)) {
+        setOpenOptions(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
+
   const handleOption = (name, operation) => {
-    setOptions((prev) => {
-      return {
-        ...prev,
-        [name]: operation === "i" ? options[name] + 1 : options[name] - 1,
-      };
-    });
+    setOptions((prev) => ({
+      ...prev,
+      [name]: operation === "i" ? prev[name] + 1 : prev[name] - 1,
+    }));
   };
 
-  const handleSearch = () => {
-    navigate("/hotels", { state: { destination, date, options } });
+  const handleTabSelect = (propertyType) => {
+    setSelectedType(propertyType);
+    dispatch({
+      type: "NEW_SEARCH",
+      payload: { city: destination, type: propertyType, dates, options },
+    });
+    navigate(
+      propertyType ? `/hotels?category=${encodeURIComponent(propertyType)}` : "/hotels",
+      { state: { destination, type: propertyType, dates, options } }
+    );
+  };
+
+  const handleSearch = (e) => {
+    e?.preventDefault();
+    dispatch({
+      type: "NEW_SEARCH",
+      payload: { city: destination, type: selectedType, dates, options },
+    });
+    navigate(
+      selectedType ? `/hotels?category=${encodeURIComponent(selectedType)}` : "/hotels",
+      { state: { destination, type: selectedType, dates, options } }
+    );
   };
 
   return (
     <div className="header">
+      {backdrop}
       <div
         className={
           type === "list" ? "headerContainer listMode" : "headerContainer"
         }
       >
-        <div className="headerList">
-          <div className="headerListItem active">
-            <FontAwesomeIcon icon={faBed} />
-            <span>Stays</span>
-          </div>
-          <div className="headerListItem">
-            <FontAwesomeIcon icon={faPlane} />
-            <span>Flights</span>
-          </div>
-          <div className="headerListItem">
-            <FontAwesomeIcon icon={faCar} />
-            <span>Car rentals</span>
-          </div>
-          <div className="headerListItem">
-            <FontAwesomeIcon icon={faBed} />
-            <span>Attractions</span>
-          </div>
-          <div className="headerListItem">
-            <FontAwesomeIcon icon={faTaxi} />
-            <span>Airport taxis</span>
-          </div>
+        <div className="headerList" role="tablist" aria-label="Property types">
+          {PROPERTY_TABS.map((tab) => (
+            <button
+              key={tab.label}
+              type="button"
+              onClick={() => handleTabSelect(tab.value)}
+              className={`headerListItem ${
+                selectedType === tab.value ? "active" : ""
+              }`}
+            >
+              <FontAwesomeIcon icon={tab.icon} />
+              <span>{tab.label}</span>
+            </button>
+          ))}
         </div>
+
         {type !== "list" && (
           <>
-            <h1 className="headerTitle">
-              A lifetime of discounts? It's Genius.
-            </h1>
-            <p className="headerDesc">
-              Get rewarded for your travels – unlock instant savings of 10% or
-              more with a free Lamabooking account
-            </p>
-            <button className="headerBtn">Sign in / Register</button>
-            <div className="headerSearch">
-              <div className="headerSearchItem">
+            <div className="headerHeroRow">
+              <div className="headerHeroText">
+                <span className="headerEyebrow">
+                  Thoughtful stays, rooted in Ethiopia
+                </span>
+                <h1 className="headerTitle">
+                  Discover Ethiopia&apos;s Finest Stays
+                </h1>
+                <p className="headerDesc">
+                  From Bole executive hotels in Addis Ababa to Lake Tana resorts,
+                  Hawassa lakeside escapes, and Lalibela highland lodges — with
+                  clear ETB prices and the details you need to choose well.
+                </p>
+                {!user && (
+                  <div className="headerCtaGroup">
+                    <button
+                      type="button"
+                      className="headerBtn"
+                      onClick={() => navigate("/register")}
+                    >
+                      Create free account
+                    </button>
+                    <button
+                      type="button"
+                      className="headerBtnSecondary"
+                      onClick={() => navigate("/login")}
+                    >
+                      Sign in
+                    </button>
+                  </div>
+                )}
+              </div>
+              {sceneControls}
+            </div>
+
+            <form className="headerSearch" onSubmit={handleSearch}>
+              <div className="headerSearchItem searchInputWrap">
                 <FontAwesomeIcon icon={faBed} className="headerIcon" />
                 <input
                   type="text"
-                  placeholder="Where are you going?"
+                  value={destination}
+                  placeholder="Where in Ethiopia? (Addis Ababa, Bahir Dar...)"
                   className="headerSearchInput"
                   onChange={(e) => setDestination(e.target.value)}
                 />
               </div>
-              <div className="headerSearchItem">
+
+              <div className="headerSearchItem" ref={dateRef}>
                 <FontAwesomeIcon icon={faCalendarDays} className="headerIcon" />
-                <span
-                  onClick={() => setOpenDate(!openDate)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenDate(!openDate);
+                    setOpenOptions(false);
+                  }}
                   className="headerSearchText"
-                >{`${format(date[0].startDate, "MM/dd/yyyy")} to ${format(
-                  date[0].endDate,
-                  "MM/dd/yyyy"
-                )}`}</span>
+                >
+                  {`${format(dates[0].startDate, "MMM dd, yyyy")} – ${format(
+                    dates[0].endDate,
+                    "MMM dd, yyyy"
+                  )}`}
+                </button>
                 {openDate && (
                   <DateRange
                     editableDateInputs={true}
-                    onChange={(item) => setDate([item.selection])}
+                    onChange={(item) => setDates([item.selection])}
                     moveRangeOnFirstSelection={false}
-                    ranges={date}
+                    ranges={dates}
                     className="date"
                     minDate={new Date()}
                   />
                 )}
               </div>
-              <div className="headerSearchItem">
+
+              <div className="headerSearchItem" ref={optionsRef}>
                 <FontAwesomeIcon icon={faPerson} className="headerIcon" />
-                <span
-                  onClick={() => setOpenOptions(!openOptions)}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpenOptions(!openOptions);
+                    setOpenDate(false);
+                  }}
                   className="headerSearchText"
-                >{`${options.adult} adult · ${options.children} children · ${options.room} room`}</span>
+                >
+                  {`${options.adult} adult · ${options.children} children · ${options.room} room`}
+                </button>
                 {openOptions && (
                   <div className="options">
                     <div className="optionItem">
                       <span className="optionText">Adult</span>
                       <div className="optionCounter">
                         <button
+                          type="button"
                           disabled={options.adult <= 1}
                           className="optionCounterButton"
                           onClick={() => handleOption("adult", "d")}
@@ -138,6 +226,7 @@ const Header = ({ type }) => {
                           {options.adult}
                         </span>
                         <button
+                          type="button"
                           className="optionCounterButton"
                           onClick={() => handleOption("adult", "i")}
                         >
@@ -149,6 +238,7 @@ const Header = ({ type }) => {
                       <span className="optionText">Children</span>
                       <div className="optionCounter">
                         <button
+                          type="button"
                           disabled={options.children <= 0}
                           className="optionCounterButton"
                           onClick={() => handleOption("children", "d")}
@@ -159,6 +249,7 @@ const Header = ({ type }) => {
                           {options.children}
                         </span>
                         <button
+                          type="button"
                           className="optionCounterButton"
                           onClick={() => handleOption("children", "i")}
                         >
@@ -170,6 +261,7 @@ const Header = ({ type }) => {
                       <span className="optionText">Room</span>
                       <div className="optionCounter">
                         <button
+                          type="button"
                           disabled={options.room <= 1}
                           className="optionCounterButton"
                           onClick={() => handleOption("room", "d")}
@@ -180,6 +272,7 @@ const Header = ({ type }) => {
                           {options.room}
                         </span>
                         <button
+                          type="button"
                           className="optionCounterButton"
                           onClick={() => handleOption("room", "i")}
                         >
@@ -190,12 +283,13 @@ const Header = ({ type }) => {
                   </div>
                 )}
               </div>
-              <div className="headerSearchItem">
-                <button className="headerBtn" onClick={handleSearch}>
+
+              <div className="headerSearchAction">
+                <button type="submit" className="headerSearchBtn">
                   Search
                 </button>
               </div>
-            </div>
+            </form>
           </>
         )}
       </div>
